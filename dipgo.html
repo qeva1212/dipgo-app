@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DipGo! - Anjem Tembalang (Final Integrated Version)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        /* Animasi Transisi Halaman */
+        .view-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+            min-height: 100vh;
+        }
+        .view-section.active {
+            display: flex;
+            flex-direction: column;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #splash.view-section.active { display: flex; }
+        main { flex-grow: 1; overflow-y: auto; position: relative; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        
+        /* Animasi Pulse Cepat untuk Splash */
+        .animate-pulse-fast { animation: pulse 0.8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        
+        .active-tab {
+             background-color: white;
+             border-color: #1e3a8a; 
+             color: #1e3a8a;
+             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Modal Background Style */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 h-screen overflow-hidden flex flex-col" onload="startApp()">
+
+    <div class="bg-gray-800 text-white text-xs py-2 px-4 flex justify-between items-center z-50">
+        <span class="font-bold text-yellow-400">DEV MODE: PREVIEW</span>
+        <div class="space-x-2 hidden md:block">
+            <button onclick="switchView('splash')" class="hover:text-yellow-400 underline">Splash</button>
+            <button onclick="switchView('landing')" class="hover:text-yellow-400 underline">Landing</button>
+            <button onclick="switchView('login-choice')" class="hover:text-yellow-400 underline">Login</button>
+            <button onclick="switchView('customer')" class="hover:text-yellow-400 underline font-bold text-yellow-200">Customer</button>
+            <button onclick="switchView('driver')" class="hover:text-yellow-400 underline">Driver</button>
+            <button onclick="switchView('driver-chat-view')" class="hover:text-yellow-400 underline">Driver Chat</button>
+            <button onclick="switchView('admin')" class="hover:text-yellow-400 underline">Admin</button>
+        </div>
+        <div class="md:hidden text-[10px] text-gray-400">Gunakan menu dev di desktop</div>
+    </div>
+
+    <main class="no-scrollbar">
+
+        <section id="splash" class="view-section active justify-center items-center bg-blue-900 text-white">
+            <div class="animate-pulse-fast flex flex-col items-center">
+                <i class="fas fa-motorcycle text-9xl text-yellow-400 drop-shadow-lg mb-4"></i>
+                <h1 class="text-6xl font-extrabold tracking-widest">DipGo!</h1>
+            </div>
+        </section>
+
+        <section id="landing" class="view-section justify-center items-center relative bg-blue-900 text-white overflow-hidden p-6">
+            <div class="relative z-10 flex-1 flex flex-col justify-center items-center text-center">
+                <div class="mb-8">
+                    <i class="fas fa-motorcycle text-8xl text-yellow-400 drop-shadow-lg"></i>
+                </div>
+                <h1 class="text-5xl font-bold mb-2 tracking-tight">DipGo!</h1>
+                <p class="text-xl text-blue-100 mb-8 max-w-md">Solusi antar jemput aman & hemat sesama mahasiswa Undip.</p>
+                
+                <div class="w-full max-w-xs space-y-4">
+                    <button onclick="switchView('login-choice')" class="w-full bg-yellow-400 hover:bg-yellow-500 text-blue-900 font-bold py-4 rounded-xl shadow-lg transition transform hover:-translate-y-1 text-lg">
+                        Sign In
+                    </button>
+                    <button onclick="switchView('register-choice-v2')" class="w-full bg-transparent border-2 border-white/30 hover:bg-white/10 text-white font-semibold py-4 rounded-xl transition">
+                        Sign Up
+                    </button>
+                </div>
+            </div>
+            
+            <div class="relative z-10 p-4 text-center text-xs text-blue-300/50">
+                &copy; 2025 DipGo! Tembalang Project
+            </div>
+        </section>
+
+        <section id="login-choice" class="view-section justify-center items-center p-6 bg-gray-50">
+            <button onclick="switchView('landing')" class="absolute top-6 left-6 text-gray-500 hover:text-blue-600 flex items-center gap-2 transition z-10">
+                <i class="fas fa-arrow-left"></i> <span class="text-sm font-semibold">Kembali</span>
+            </button>
+             <div class="bg-white text-gray-800 p-8 rounded-2xl shadow-xl w-full max-w-lg border border-gray-100">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-blue-900">Sign In Sebagai Apa?</h2>
+                    <p class="text-gray-400">Pilih peran Anda untuk melanjutkan.</p>
+                </div>
+                <form onsubmit="event.preventDefault(); handleLogin();">
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Email / NIM</label>
+                        <div class="relative">
+                            <i class="fas fa-envelope absolute left-4 top-3.5 text-gray-300"></i>
+                            <input type="text" id="loginEmail" value="customer@undip.ac.id" placeholder="nama@students.undip.ac.id" class="w-full bg-gray-50 border border-gray-200 rounded-lg pl-10 pr-4 py-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition">
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Password</label>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-4 top-3.5 text-gray-300"></i>
+                            <input type="password" id="loginPassword" value="123456" class="w-full bg-gray-50 border border-gray-200 rounded-lg pl-10 pr-4 py-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <button type="button" onclick="selectRole('customer')" id="role-customer" class="role-selector py-3 rounded-xl border-2 border-yellow-500 text-yellow-500 font-bold bg-yellow-50 transition transform hover:scale-[1.03] text-sm">
+                            <i class="fas fa-user-circle mr-2"></i> Customer
+                        </button>
+                        <button type="button" onclick="selectRole('driver')" id="role-driver" class="role-selector py-3 rounded-xl border-2 border-gray-200 text-gray-500 font-bold hover:bg-blue-50 transition transform hover:scale-[1.03] text-sm">
+                            <i class="fas fa-motorcycle mr-2"></i> Driver
+                        </button>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-800 hover:bg-blue-900 text-white font-bold py-3 rounded-xl shadow-lg transition transform hover:scale-[1.02]">
+                        <span id="selected-role-text">Sign In Customer</span>
+                    </button>
+                </form>
+                <div class="mt-6 flex items-center justify-between text-xs">
+                    <a href="#" class="text-gray-400 hover:text-blue-600">Lupa Password?</a>
+                    <button onclick="switchView('register-choice-v2')" class="text-blue-600 font-bold hover:underline">Daftar Akun Baru</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="register-choice-v2" class="view-section justify-center items-center p-6 bg-blue-900">
+            <button onclick="switchView('landing')" class="absolute top-6 left-6 text-blue-200 hover:text-white flex items-center gap-2 transition z-10">
+                <i class="fas fa-arrow-left"></i> <span class="text-sm font-semibold">Kembali</span>
+            </button>
+            
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2">Daftar Sebagai Apa?</h2>
+                <p class="text-blue-200">Pilih jenis akun yang Anda inginkan.</p>
+            </div>
+
+            <div class="w-full max-w-lg grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div onclick="switchView('register-customer')" class="bg-white p-6 rounded-2xl shadow-xl border-t-4 border-yellow-500 cursor-pointer hover:bg-gray-50 transition transform hover:scale-[1.03]">
+                    <div class="text-center">
+                        <i class="fas fa-user-circle text-5xl text-yellow-500 mb-3"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Customer</h3>
+                        <p class="text-sm text-gray-500">Pesan dan nikmati layanan antar jemput.</p>
+                        <button class="mt-4 text-sm font-bold text-yellow-500 hover:text-yellow-600">Pilih &raquo;</button>
+                    </div>
+                </div>
+                <div onclick="switchView('register-driver')" class="bg-white p-6 rounded-2xl shadow-xl border-t-4 border-blue-500 cursor-pointer hover:bg-gray-50 transition transform hover:scale-[1.03]">
+                    <div class="text-center">
+                        <i class="fas fa-motorcycle text-5xl text-blue-500 mb-3"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Driver</h3>
+                        <p class="text-sm text-gray-500">Jadi mitra dan dapatkan penghasilan.</p>
+                        <button class="mt-4 text-sm font-bold text-blue-500 hover:text-blue-600">Pilih &raquo;</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="register-customer" class="view-section flex-col items-center p-4 md:p-8">
+             <button onclick="switchView('register-choice-v2')" class="mb-6 text-gray-500 hover:text-blue-600 flex items-center gap-2 w-full max-w-2xl mx-auto">
+                <i class="fas fa-arrow-left"></i> Kembali ke Pilihan Daftar
+            </button>
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 w-full max-w-2xl">
+                <div class="bg-gradient-to-r from-yellow-500 to-yellow-400 p-6 text-blue-900">
+                    <h2 class="text-2xl font-bold"><i class="fas fa-user-circle mr-2"></i>Daftar Akun Customer</h2>
+                    <p class="text-sm font-medium mt-1">Hanya perlu data dasar mahasiswa.</p>
+                </div>
+                <form class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5" onsubmit="event.preventDefault(); alert('Pendaftaran Customer Berhasil! Silakan Sign In.'); switchView('login-choice');">
+                    <div class="col-span-2"><label class="text-xs font-bold text-gray-500 mb-1 block">Nama Lengkap</label><input type="text" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 focus:border-yellow-500 outline-none" required></div>
+                    <div><label class="text-xs font-bold text-gray-500 mb-1 block">NIM</label><input type="text" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 focus:border-yellow-500 outline-none" required></div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 mb-1 block">Jenis Kelamin</label>
+                        <select class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 appearance-none focus:border-yellow-500 outline-none cursor-pointer" required>
+                            <option value="">Pilih...</option>
+                            <option>Laki-laki</option>
+                            <option>Perempuan</option>
+                        </select>
+                    </div>
+                    <div><label class="text-xs font-bold text-gray-500 mb-1 block">Fakultas</label><select class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 appearance-none focus:border-yellow-500 outline-none cursor-pointer"><option>Teknik</option><option>Hukum</option><option>FIB</option><option>FSM</option></select></div>
+                    <div><label class="text-xs font-bold text-gray-500 mb-1 block">Email</label><input type="email" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 focus:border-yellow-500 outline-none" required></div>
+                    <div class="col-span-2"><label class="text-xs font-bold text-gray-500 mb-1 block">Password</label><input type="password" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 focus:border-yellow-500 outline-none" required></div>
+                    <div class="col-span-2 mt-4">
+                        <button class="w-full bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-bold py-3 rounded-xl shadow transition transform active:scale-95">Daftar Akun Customer</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="register-driver" class="view-section flex-col items-center p-4 md:p-8">
+            <button onclick="switchView('register-choice-v2')" class="mb-6 text-gray-500 hover:text-blue-600 flex items-center gap-2 w-full max-w-2xl mx-auto">
+                <i class="fas fa-arrow-left"></i> Kembali ke Pilihan Daftar
+            </button>
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 w-full max-w-2xl">
+                <div class="bg-gradient-to-r from-blue-800 to-blue-600 p-6 text-white">
+                    <h2 class="text-2xl font-bold"><i class="fas fa-motorcycle mr-2 text-yellow-400"></i>Daftar Mitra Driver</h2>
+                    <p class="text-sm text-blue-100 mt-1">Verifikasi membutuhkan data kendaraan dan dokumen.</p>
+                </div>
+                <form class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5" onsubmit="event.preventDefault(); alert('Pendaftaran Driver terkirim untuk verifikasi Admin!'); switchView('login-choice');">
+                    <div><label class="text-xs font-bold text-gray-500 mb-1 block">Nama Lengkap</label><input type="text" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 focus:border-blue-500 outline-none" required></div>
+                    <div><label class="text-xs font-bold text-gray-500 mb-1 block">NIM</label><input type="text" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 focus:border-blue-500 outline-none" required></div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-500 mb-1 block">Jenis Kelamin</label>
+                        <select class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 appearance-none focus:border-blue-500 outline-none cursor-pointer" required>
+                            <option value="">Pilih...</option>
+                            <option>Laki-laki</option>
+                            <option>Perempuan</option>
+                        </select>
+                    </div>
+                    <div><label class="text-xs font-bold text-gray-500 mb-1 block">Fakultas</label><select class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 appearance-none focus:border-blue-500 outline-none cursor-pointer"><option>Teknik</option><option>Hukum</option><option>FIB</option><option>FSM</option></select></div>
+                    
+                    <div class="col-span-2">
+                        <h3 class="font-bold text-blue-700 mt-4 mb-2 border-b pb-1">Data Kendaraan & Dokumen</h3>
+                    </div>
+                    <div><label class="text-xs font-bold text-gray-500 mb-1 block">Tipe Motor</label><input type="text" placeholder="Vario 150/Beat" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 focus:border-blue-500 outline-none" required></div>
+                    <div><label class="text-xs font-bold text-gray-500 mb-1 block">No. Plat</label><input type="text" placeholder="H 1234 AB" class="w-full bg-gray-50 border border-gray-200 rounded-lg p-2.5 focus:border-blue-500 outline-none" required></div>
+                    
+                    <div class="col-span-2">
+                        <label class="text-xs font-bold text-gray-500 mb-1 block">Foto Wajah dengan KTM & SIM C</label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center bg-gray-50 cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition group">
+                            <i class="fas fa-camera text-gray-400 text-3xl mb-2 group-hover:text-blue-500 transition"></i>
+                            <span class="text-xs text-gray-500 block font-medium">Klik untuk upload (Selfie dengan KTM & SIM)</span>
+                            <span class="text-[10px] text-gray-400 block mt-1">Verifikasi Mutlak</span>
+                        </div>
+                    </div>
+                    <div class="col-span-2 mt-2">
+                        <button class="w-full bg-yellow-400 hover:bg-yellow-500 text-blue-900 font-bold py-3 rounded-xl shadow transition transform active:scale-95">Daftar Akun Driver</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="customer" class="view-section flex-col">
+            <div class="bg-white px-4 py-3 shadow-sm sticky top-0 z-40 border-b border-gray-100">
+                <div class="flex justify-between items-center max-w-3xl mx-auto w-full">
+                    <div class="flex items-center gap-2 font-bold text-blue-800 text-xl cursor-pointer" onclick="switchView('landing')"><i class="fas fa-motorcycle text-yellow-500"></i> DipGo!</div>
+                    <div class="flex items-center gap-3">
+                        <div class="text-right hidden sm:block leading-tight"><p class="text-sm font-bold text-gray-800">Rani (FIB)</p><p class="text-[10px] text-green-600 font-bold bg-green-50 px-2 py-0.5 rounded-full inline-block">Rp 50.000</p></div>
+                        <div class="w-9 h-9 bg-gray-200 rounded-full overflow-hidden border border-gray-200 cursor-pointer hover:border-blue-500 transition"><img src="https://ui-avatars.com/api/?name=Rani+S&background=random" alt="User"></div>
+                        <button onclick="switchView('login-choice')" class="text-gray-400 hover:text-red-500 ml-2"><i class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-grow p-4 max-w-3xl mx-auto w-full">
+                <div class="space-y-6 pb-6">
+                    <div class="bg-gradient-to-br from-blue-800 to-blue-600 rounded-2xl shadow-lg p-6 text-white relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-40 h-40 bg-white opacity-5 rounded-full -mr-10 -mt-10 blur-2xl"></div>
+                        <h2 class="text-xl font-bold mb-4 relative z-10">Pesan Layanan</h2>
+                        <div class="space-y-3 relative z-10">
+                            <div class="flex items-center bg-white/10 backdrop-blur-md rounded-xl px-4 py-2.5 border border-white/20 focus-within:bg-white/20 transition">
+                                <i class="fas fa-map-marker-alt text-red-400 mr-3 w-5 text-center"></i>
+                                <input type="text" id="pickup_loc" value="Gedung FIB" placeholder="Lokasi Jemput (Ex: Gedung FIB)" class="w-full bg-transparent outline-none text-sm text-white placeholder-blue-200 font-medium">
+                            </div>
+                            <div class="flex items-center bg-white/10 backdrop-blur-md rounded-xl px-4 py-2.5 border border-white/20 focus-within:bg-white/20 transition">
+                                <i class="fas fa-flag-checkered text-green-400 mr-3 w-5 text-center"></i>
+                                <input type="text" id="dropoff_loc" value="Kosan Tusam" placeholder="Tujuan Antar (Ex: Kosan Tusam)" class="w-full bg-transparent outline-none text-sm text-white placeholder-blue-200 font-medium">
+                            </div>
+                            <button id="btn-cari-driver" onclick="findDrivers()" class="w-full bg-yellow-400 text-blue-900 font-bold py-3 rounded-xl shadow-lg active:scale-95 transition mt-4">
+                                Cari Driver (Rp 15.000)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="customer-active-order" class="hidden">
+                        <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><i class="fas fa-circle-notch fa-spin text-blue-600"></i> Pesanan Berlangsung</h3>
+                        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 shadow-sm flex justify-between items-center cursor-pointer hover:bg-blue-100 transition" onclick="switchView('order-checkout')">
+                            <div>
+                                <p class="font-bold text-sm text-blue-900">Menuju: <span id="active-dest-cust">Lokasi Tujuan</span></p>
+                                <p class="text-xs text-blue-600">Klik untuk melihat detail/chat</p>
+                            </div>
+                            <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full">Chat</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><i class="fas fa-history text-blue-600"></i> Riwayat Pesanan Terakhir</h3>
+                        <div class="space-y-3">
+                            <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-sm text-gray-800">Ke: Widya Puraya</p>
+                                    <p class="text-xs text-gray-400">Kemarin, 14:00 • Selesai</p>
+                                </div>
+                                <span class="text-sm font-bold text-blue-800">Rp 12.000</span>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-sm text-gray-800">Ke: Indomaret Banjarsari</p>
+                                    <p class="text-xs text-gray-400">2 Hari lalu, 09:30 • Selesai</p>
+                                </div>
+                                <span class="text-sm font-bold text-blue-800">Rp 10.000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2"><i class="fas fa-bullhorn text-yellow-500"></i> Info Kampus & Promo</h3>
+                        <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                            <div class="min-w-[200px] bg-blue-50 p-4 rounded-xl border border-blue-100">
+                                <h4 class="font-bold text-blue-800 text-sm">Diskon Anak Teknik</h4>
+                                <p class="text-xs text-gray-600 mt-1">Tunjukkan KTM Teknik, diskon 20% setiap Jumat.</p>
+                            </div>
+                            <div class="min-w-[200px] bg-yellow-50 p-4 rounded-xl border border-yellow-100">
+                                <h4 class="font-bold text-yellow-800 text-sm">Promo Maba 2025</h4>
+                                <p class="text-xs text-gray-600 mt-1">Gratis 1x perjalanan untuk akun baru.</p>
+                            </div>
+                            <div class="min-w-[200px] bg-green-50 p-4 rounded-xl border border-green-100">
+                                <h4 class="font-bold text-green-800 text-sm">Jastip Makanan</h4>
+                                <p class="text-xs text-gray-600 mt-1">Lapar di kos? Driver siap belikan.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="searchResultsArea" class="hidden">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 gap-2 pt-4">
+                            <h3 class="text-lg font-bold text-gray-800">Driver Tersedia</h3>
+                            <div class="relative w-full md:w-64">
+                                <input type="text" id="searchInput" onkeyup="searchDriver()" placeholder="Cari Nama atau Fakultas..." class="w-full bg-white border border-gray-200 text-gray-700 text-sm rounded-lg pl-10 pr-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none shadow-sm transition">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-search text-gray-400"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="driverListContainer" class="grid gap-3">
+                            <div class="driver-card bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer flex gap-4 group" data-name="budi santoso" data-faculty="teknik">
+                                <div class="relative">
+                                    <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=0D8ABC&color=fff" class="w-14 h-14 rounded-full border-2 border-white shadow-sm group-hover:scale-105 transition">
+                                    <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></span>
+                                </div>
+                                <div class="flex-1 flex flex-col justify-center">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-bold text-gray-800 text-base">Budi Santoso</h4>
+                                            <p class="text-xs text-gray-500 font-medium bg-gray-100 px-2 py-0.5 rounded-md inline-block mt-0.5">Fakultas Teknik</p>
+                                        </div>
+                                        <span class="text-blue-700 font-bold text-sm bg-blue-50 px-2 py-1 rounded">Rp 12rb</span>
+                                    </div>
+                                    <div class="flex items-center text-xs text-gray-400 mt-2 gap-3">
+                                        <span class="flex items-center text-yellow-500 font-bold"><i class="fas fa-star mr-1"></i> 4.9</span>
+                                        <span><i class="fas fa-motorcycle mr-1"></i> Vario 150</span>
+                                        <span><i class="fas fa-venus-mars mr-1"></i> Laki-laki</span>
+                                    </div>
+                                </div>
+                                <button onclick="simulateOrderCheckout('Budi Santoso')" class="self-center bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl shadow-lg shadow-blue-200 transition active:scale-95">
+                                    <i class="fas fa-paper-plane"></i> Pesan
+                                </button>
+                            </div>
+
+                            <div class="driver-card bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer flex gap-4 group" data-name="siti aminah" data-faculty="fsm sains matematika">
+                                <div class="relative">
+                                    <img src="https://ui-avatars.com/api/?name=Siti+A&background=E91E63&color=fff" class="w-14 h-14 rounded-full border-2 border-white shadow-sm group-hover:scale-105 transition">
+                                    <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></span>
+                                </div>
+                                <div class="flex-1 flex flex-col justify-center">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-bold text-gray-800 text-base">Siti Aminah</h4>
+                                            <p class="text-xs text-gray-500 font-medium bg-gray-100 px-2 py-0.5 rounded-md inline-block mt-0.5">FSM (Sains)</p>
+                                        </div>
+                                        <span class="text-blue-700 font-bold text-sm bg-blue-50 px-2 py-1 rounded">Rp 10rb</span>
+                                    </div>
+                                    <div class="flex items-center text-xs text-gray-400 mt-2 gap-3">
+                                        <span class="flex items-center text-yellow-500 font-bold"><i class="fas fa-star mr-1"></i> 5.0</span>
+                                        <span><i class="fas fa-motorcycle mr-1"></i> Scoopy</span>
+                                        <span><i class="fas fa-venus-mars mr-1"></i> Perempuan</span>
+                                    </div>
+                                </div>
+                                <button onclick="simulateOrderCheckout('Siti Aminah')" class="self-center bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl shadow-lg shadow-blue-200 transition active:scale-95">
+                                    <i class="fas fa-paper-plane"></i> Pesan
+                                </button>
+                            </div>
+                            
+                            <div class="driver-card bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer flex gap-4 group" data-name="dimas anggara" data-faculty="hukum">
+                                <div class="relative">
+                                    <img src="https://ui-avatars.com/api/?name=Dimas+A&background=F59E0B&color=fff" class="w-14 h-14 rounded-full border-2 border-white shadow-sm group-hover:scale-105 transition">
+                                    <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></span>
+                                </div>
+                                <div class="flex-1 flex flex-col justify-center">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-bold text-gray-800 text-base">Dimas Anggara</h4>
+                                            <p class="text-xs text-gray-500 font-medium bg-gray-100 px-2 py-0.5 rounded-md inline-block mt-0.5">Fakultas Hukum</p>
+                                        </div>
+                                        <span class="text-blue-700 font-bold text-sm bg-blue-50 px-2 py-1 rounded">Rp 15rb</span>
+                                    </div>
+                                    <div class="flex items-center text-xs text-gray-400 mt-2 gap-3">
+                                        <span class="flex items-center text-yellow-500 font-bold"><i class="fas fa-star mr-1"></i> 4.7</span>
+                                        <span><i class="fas fa-motorcycle mr-1"></i> Beat Street</span>
+                                        <span><i class="fas fa-venus-mars mr-1"></i> Laki-laki</span>
+                                    </div>
+                                </div>
+                                <button onclick="simulateOrderCheckout('Dimas Anggara')" class="self-center bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl shadow-lg shadow-blue-200 transition active:scale-95">
+                                    <i class="fas fa-paper-plane"></i> Pesan
+                                </button>
+                            </div>
+
+                            <div id="noDriverFound" class="hidden text-center py-10">
+                                <i class="fas fa-search text-gray-300 text-4xl mb-3"></i>
+                                <p class="text-gray-500 font-medium">Driver tidak ditemukan.</p>
+                                <p class="text-gray-400 text-xs">Coba kata kunci lain.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="order-checkout" class="view-section flex-col bg-blue-50">
+            <div class="bg-white p-4 shadow-md sticky top-0 z-10 flex justify-between items-center">
+                <button onclick="switchView('customer')" class="text-blue-600"><i class="fas fa-arrow-left"></i></button>
+                <div class="text-center">
+                    <h4 id="driver-name-chat" class="font-bold text-gray-800">Nama Driver (Fakultas)</h4>
+                    <span class="text-xs text-green-600 font-semibold">Order Dikonfirmasi!</span>
+                </div>
+                <div class="w-8 h-8 rounded-full overflow-hidden"><img id="driver-avatar-chat" src="https://ui-avatars.com/api/?name=DR&background=E91E63&color=fff" alt="Driver"></div>
+            </div>
+
+            <div class="p-4 space-y-4">
+                <div class="bg-white p-4 rounded-xl shadow">
+                    <p class="font-bold text-gray-800">Detail Perjalanan:</p>
+                    <div class="flex items-center text-sm mt-1">
+                        <i class="fas fa-map-marker-alt text-red-500 mr-2"></i> <span id="chat-pickup-loc">Gedung FIB</span>
+                        <i class="fas fa-arrow-right text-gray-400 mx-3"></i>
+                        <i class="fas fa-flag-checkered text-green-500 mr-2"></i> <span id="chat-dropoff-loc">Kosan Tusam</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="chat-box" class="flex-grow p-4 space-y-4 overflow-y-auto no-scrollbar">
+            </div>
+
+            <div class="bg-white p-4 border-t border-gray-200">
+                <div id="pre-payment-info" class="mb-3 p-3 bg-gray-50 rounded-lg flex justify-between items-center">
+                    <p class="text-lg font-bold text-blue-800">Total: Rp 15.000</p>
+                    <button onclick="switchView('payment-selection')" class="bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-bold py-2 px-4 rounded-lg shadow transition active:scale-95">
+                        Pilih Pembayaran
+                    </button>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="customer-chat-input" placeholder="Kirim pesan..." onkeypress="handleChatKey(event, 'customer-chat-input', 'chat-box')" class="flex-grow bg-gray-100 border border-gray-300 rounded-full px-4 py-2 text-sm focus:ring-1 focus:ring-blue-500 outline-none">
+                    <button onclick="sendMessage('customer-chat-input', 'chat-box')" class="bg-blue-600 text-white w-10 h-10 rounded-full hover:bg-blue-700 transition"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="payment-selection" class="view-section flex-col items-center p-6 bg-gray-50">
+            <button onclick="switchView('order-checkout')" class="mb-6 text-gray-500 hover:text-blue-600 flex items-center gap-2 w-full max-w-lg mx-auto">
+                <i class="fas fa-arrow-left"></i> <span class="text-sm font-semibold">Kembali ke Chat</span>
+            </button>
+            
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+                <div class="bg-blue-800 text-white p-5 text-center">
+                    <h3 class="text-xl font-bold">Pilih Metode Pembayaran</h3>
+                    <p class="text-3xl font-extrabold mt-2">Rp 15.000</p>
+                </div>
+                
+                <div class="p-5 space-y-4">
+                    <div id="payment-options" class="space-y-3">
+                        <button onclick="selectPayment('cash')" class="payment-btn w-full flex items-center justify-between p-4 border-2 border-yellow-500 rounded-xl bg-yellow-50 transition">
+                            <span class="font-bold text-blue-900"><i class="fas fa-money-bill-wave mr-2 text-yellow-600"></i> Tunai (Cash)</span>
+                            <i class="fas fa-check-circle text-yellow-600"></i>
+                        </button>
+                    </div>
+
+                    <button id="pay-button" onclick="handlePayment()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl shadow-lg transition transform active:scale-95 mt-4">
+                        BAYAR SEKARANG
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="review-page" class="view-section justify-center items-center p-6 bg-blue-900 text-white">
+            <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-lg text-center text-gray-800">
+                <i class="fas fa-check-circle text-green-500 text-6xl mb-4 animate-bounce"></i>
+                <h2 class="text-3xl font-bold mb-2">Pembayaran Berhasil!</h2>
+                <p class="text-gray-500 mb-6">Terima kasih telah menggunakan layanan DipGo!</p>
+
+                <div class="border-t pt-4">
+                    <h3 class="font-bold text-lg mb-3">Bagaimana perjalanan Anda?</h3>
+                    <div id="customer-stars" class="flex justify-center text-4xl space-x-2 text-gray-300 mb-6">
+                        <i class="fas fa-star hover:text-yellow-500 cursor-pointer transition" onclick="setRating(1, 'customer')"></i>
+                        <i class="fas fa-star hover:text-yellow-500 cursor-pointer transition" onclick="setRating(2, 'customer')"></i>
+                        <i class="fas fa-star hover:text-yellow-500 cursor-pointer transition" onclick="setRating(3, 'customer')"></i>
+                        <i class="fas fa-star hover:text-yellow-500 cursor-pointer transition" onclick="setRating(4, 'customer')"></i>
+                        <i class="fas fa-star hover:text-yellow-500 cursor-pointer transition" onclick="setRating(5, 'customer')"></i>
+                    </div>
+                    <textarea placeholder="Tambahkan komentar atau tips (Opsional)" class="w-full p-3 border rounded-lg text-sm mb-4"></textarea>
+                    <button onclick="submitReviewAndClose()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition">
+                        Selesai & Kembali ke Home
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="driver" class="view-section flex-col">
+            <div class="bg-gray-900 text-white p-6 rounded-b-3xl shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 opacity-10 text-9xl -mr-10 -mt-10"><i class="fas fa-motorcycle"></i></div>
+                <div class="relative z-10 flex justify-between items-start">
+                    <div>
+                        <h2 class="text-2xl font-bold">Halo, Budi!</h2>
+                        <p class="text-gray-400 text-sm">Teknik Komputer 2021</p>
+                        <div class="mt-4 flex items-center gap-2"><div id="driver-indicator" class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div><span id="driver-status-text" class="text-green-400 font-bold text-sm">ONLINE</span></div>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        <div class="bg-gray-800 p-2 rounded-lg text-center min-w-[80px]"><p class="text-xs text-gray-400">Rating</p><p class="text-xl font-bold text-yellow-400"><i class="fas fa-star text-sm"></i> 4.9</p></div>
+                        <button onclick="switchView('login-choice')" class="text-gray-500 text-xs hover:text-red-400">Logout</button>
+                    </div>
+                </div>
+                <div class="mt-6 flex bg-gray-800 rounded-full p-1 w-fit">
+                    <button id="btn-aktif" onclick="setDriverStatus('aktif')" class="px-6 py-2 bg-green-500 rounded-full text-xs font-bold text-white shadow transition">Aktif</button>
+                    <button id="btn-istirahat" onclick="setDriverStatus('istirahat')" class="px-6 py-2 text-gray-400 text-xs font-bold hover:text-white transition">Istirahat</button>
+                </div>
+            </div>
+            <div class="flex-grow p-4 max-w-3xl mx-auto w-full">
+                <h3 class="text-gray-500 font-bold text-sm mb-3 uppercase tracking-wider">Pesanan Masuk</h3>
+                <div id="incoming-order-card" class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 relative">
+                    <div class="bg-blue-600 h-1 w-full absolute top-0 left-0"></div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center gap-3"><div class="bg-blue-100 text-blue-700 p-2 rounded-lg"><i class="fas fa-user"></i></div><div><h4 class="font-bold text-gray-800">Rani (FIB)</h4><p class="text-xs text-gray-500">Tunai • Jastip Makanan</p></div></div>
+                            <span class="text-xl font-bold text-gray-800" id="driver-order-price">Rp 15.000</span>
+                        </div>
+                        <div class="space-y-3 mb-6 relative"><div class="absolute left-2 top-2 bottom-2 w-0.5 border-l-2 border-dashed border-gray-300"></div>
+                            <div class="flex items-start relative z-10"><div class="w-4 h-4 bg-white border-2 border-red-500 rounded-full mr-3 mt-1"></div><div><p class="text-xs text-gray-400">Lokasi Jemput</p><p class="text-sm font-semibold text-gray-800" id="driver-pickup">Burjo Motekar, Tusam</p></div></div>
+                            <div class="flex items-start relative z-10"><div class="w-4 h-4 bg-white border-2 border-green-500 rounded-full mr-3 mt-1"></div><div><p class="text-xs text-gray-400">Tujuan</p><p class="text-sm font-semibold text-gray-800" id="driver-dropoff">Gedung E, FIB Undip</p></div></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="document.getElementById('incoming-order-card').remove(); alert('Pesanan Ditolak.');" class="bg-red-50 text-red-600 font-bold py-3 rounded-xl hover:bg-red-100 transition">Tolak</button>
+                            <button onclick="handleAcceptAndChat('Rani (FIB)', 15000, 'Burjo Motekar, Tusam', 'Gedung E, FIB Undip')" class="bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-200">Terima Order</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="driver-active-order" class="hidden mt-6">
+                     <h3 class="text-gray-500 font-bold text-sm mb-3 uppercase tracking-wider text-green-600 flex items-center gap-1"><i class="fas fa-circle-notch fa-spin"></i> Sedang Berlangsung</h3>
+                     <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 shadow-sm cursor-pointer hover:bg-blue-100" onclick="switchView('driver-chat-view')">
+                         <div class="flex justify-between items-center">
+                             <div>
+                                 <p class="font-bold text-gray-800" id="active-customer-name">Customer</p>
+                                 <p class="text-xs text-gray-500">Klik untuk kembali ke chat</p>
+                             </div>
+                             <span class="bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full">Active</span>
+                         </div>
+                     </div>
+                </div>
+
+                <div class="mt-6">
+                     <h3 class="text-gray-500 font-bold text-sm mb-3 uppercase tracking-wider">Riwayat Perjalanan</h3>
+                     <div class="space-y-3">
+                         <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex justify-between items-center opacity-70">
+                             <div>
+                                 <p class="font-bold text-sm text-gray-800">Antar ke: GSG</p>
+                                 <p class="text-xs text-gray-400">10:30 • Selesai</p>
+                             </div>
+                             <span class="text-sm font-bold text-green-600">+ Rp 15.000</span>
+                         </div>
+                         <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex justify-between items-center opacity-70">
+                            <div>
+                                <p class="font-bold text-sm text-gray-800">Antar ke: Polines</p>
+                                <p class="text-xs text-gray-400">08:15 • Selesai</p>
+                            </div>
+                            <span class="text-sm font-bold text-green-600">+ Rp 12.000</span>
+                        </div>
+                     </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="driver-chat-view" class="view-section flex-col bg-gray-50">
+            <div class="bg-white p-4 shadow-md sticky top-0 z-10 flex justify-between items-center">
+                <button onclick="switchView('driver')" class="text-blue-600"><i class="fas fa-arrow-left"></i></button>
+                <div class="text-center">
+                    <h4 id="driver-chat-customer-name" class="font-bold text-gray-800">Rani (FIB)</h4>
+                    <span class="text-xs text-red-600 font-semibold">STATUS: Dalam Perjalanan</span>
+                </div>
+                <div class="w-8 h-8 rounded-full overflow-hidden"><img src="https://ui-avatars.com/api/?name=Rani&background=random" alt="Customer"></div>
+            </div>
+
+            <div class="p-4 border-b border-gray-200">
+                <div class="flex justify-between items-center text-sm">
+                    <p class="text-gray-600"><i class="fas fa-location-arrow mr-1 text-red-500"></i> <span id="driver-chat-pickup">Burjo Motekar</span></p>
+                    <p class="text-gray-600"><i class="fas fa-flag-checkered mr-1 text-green-500"></i> <span id="driver-chat-dropoff">Gedung E</span></p>
+                    <button onclick="showModal()" class="text-yellow-500 font-bold text-xs"><i class="fas fa-edit mr-1"></i> Ubah Biaya</button>
+                </div>
+            </div>
+
+            <div id="driver-chat-messages" class="flex-grow p-4 space-y-4 overflow-y-auto no-scrollbar">
+                <div class="flex justify-start">
+                    <div class="bg-blue-100 p-3 rounded-xl rounded-tl-none shadow-md max-w-xs">
+                        <p class="text-sm">Kakak sudah di mana? Saya sudah di parkiran.</p>
+                        <span class="text-xs text-gray-400 block text-right mt-1">08:10</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 border-t border-gray-200 flex flex-col gap-3">
+                <div class="flex justify-between items-center w-full">
+                    <div class="text-lg font-bold text-gray-800">Total: <span id="driver-chat-current-price">Rp 15.000</span></div>
+                    <button onclick="showModal()" class="bg-green-600 text-white font-bold py-2 px-4 rounded-xl shadow transition active:scale-95">
+                        Selesai
+                    </button>
+                </div>
+                <div class="flex gap-2 w-full">
+                    <input type="text" id="driver-input" placeholder="Kirim pesan..." onkeypress="handleChatKey(event, 'driver-input', 'driver-chat-messages')" class="flex-grow bg-gray-100 border border-gray-300 rounded-full px-4 py-2 text-sm focus:ring-1 focus:ring-blue-500 outline-none">
+                    <button onclick="sendMessage('driver-input', 'driver-chat-messages')" class="bg-blue-600 text-white w-10 h-10 rounded-full hover:bg-blue-700 transition"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+            
+        </section>
+
+        <section id="driver-review-page" class="view-section justify-center items-center p-6 bg-gray-900 text-white">
+            <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-lg text-center text-gray-800">
+                <i class="fas fa-check-circle text-blue-500 text-6xl mb-4 animate-bounce"></i>
+                <h2 class="text-3xl font-bold mb-2 text-gray-800">Trip Selesai!</h2>
+                <p class="text-gray-500 mb-6">Dana telah masuk ke dompet Anda.</p>
+
+                <div class="border-t pt-4">
+                    <h3 class="font-bold text-lg mb-3">Nilai Customer Ini</h3>
+                    <p class="text-xs text-gray-400 mb-4">Penilaian Anda membantu menjaga komunitas Undip tetap aman.</p>
+                    
+                    <div id="driver-stars" class="flex justify-center text-4xl space-x-2 text-gray-300 mb-6">
+                        <i class="fas fa-star hover:text-yellow-400 cursor-pointer transition" onclick="setRating(1, 'driver')"></i>
+                        <i class="fas fa-star hover:text-yellow-400 cursor-pointer transition" onclick="setRating(2, 'driver')"></i>
+                        <i class="fas fa-star hover:text-yellow-400 cursor-pointer transition" onclick="setRating(3, 'driver')"></i>
+                        <i class="fas fa-star hover:text-yellow-400 cursor-pointer transition" onclick="setRating(4, 'driver')"></i>
+                        <i class="fas fa-star hover:text-yellow-400 cursor-pointer transition" onclick="setRating(5, 'driver')"></i>
+                    </div>
+                    
+                    <textarea placeholder="Catatan untuk Customer ini (Opsional)" class="w-full p-3 border rounded-lg text-sm mb-4 bg-gray-50 focus:border-blue-500 outline-none"></textarea>
+                    
+                    <button onclick="submitDriverReview()" class="w-full bg-blue-800 text-white font-bold py-3 rounded-xl hover:bg-blue-900 transition shadow-lg">
+                        Kirim Review & Kembali
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+
+
+        <section id="admin" class="view-section flex-col">
+            <div class="p-4 md:p-8 max-w-4xl mx-auto w-full flex-grow">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Admin Dashboard</h2>
+                        <div class="text-sm text-gray-500">Database: <span class="font-mono bg-gray-200 px-2 py-1 rounded">anjem_tembalang</span></div>
+                    </div>
+                    <button onclick="switchView('login-choice')" class="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded text-sm font-bold">Logout</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-white p-4 rounded-xl shadow border-l-4 border-blue-500"><p class="text-gray-500 text-xs uppercase font-bold">Total Customer</p><p class="text-2xl font-bold text-gray-800">1,204</p></div>
+                    <div class="bg-white p-4 rounded-xl shadow border-l-4 border-yellow-500"><p class="text-gray-500 text-xs uppercase font-bold">Total Driver</p><p class="text-2xl font-bold text-gray-800">45</p></div>
+                    <div class="bg-white p-4 rounded-xl shadow border-l-4 border-green-500"><p class="text-gray-500 text-xs uppercase font-bold">Transaksi Hari Ini</p><p class="text-2xl font-bold text-gray-800">128</p></div>
+                </div>
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center"><h3 class="font-bold text-gray-800">Verifikasi Driver Pending</h3><span id="pending-count" class="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded-full">2 Baru</span></div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th class="px-6 py-3">Nama / NIM</th><th class="px-6 py-3">Fakultas</th><th class="px-6 py-3">Dokumen</th><th class="px-6 py-3">Aksi</th></tr></thead>
+                            <tbody>
+                                <tr class="bg-white border-b hover:bg-gray-50"><td class="px-6 py-4"><div class="font-bold text-gray-900">Dimas Anggara</div><div class="text-xs">210601191300...</div></td><td class="px-6 py-4">Teknik</td><td class="px-6 py-4 text-blue-600 cursor-pointer hover:underline" onclick="viewDocument('Dimas Anggara')">Lihat KTM & SIM</td><td class="px-6 py-4 space-x-2"><button onclick="removeRow(this, 'Approved')" class="text-green-600 hover:text-green-900 bg-green-100 p-2 rounded"><i class="fas fa-check"></i></button><button onclick="removeRow(this, 'Rejected')" class="text-red-600 hover:text-red-900 bg-red-100 p-2 rounded"><i class="fas fa-times"></i></button></td></tr>
+                                <tr class="bg-white border-b hover:bg-gray-50"><td class="px-6 py-4"><div class="font-bold text-gray-900">Kevin Sanjaya</div><div class="text-xs">240101...</div></td><td class="px-6 py-4">Hukum</td><td class="px-6 py-4 text-blue-600 cursor-pointer hover:underline" onclick="viewDocument('Kevin Sanjaya')">Lihat KTM & SIM</td><td class="px-6 py-4 space-x-2"><button onclick="removeRow(this, 'Approved')" class="text-green-600 hover:text-green-900 bg-green-100 p-2 rounded"><i class="fas fa-check"></i></button><button onclick="removeRow(this, 'Rejected')" class="text-red-600 hover:text-red-900 bg-red-100 p-2 rounded"><i class="fas fa-times"></i></button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+    </main>
+
+    <div id="order-in-progress-modal" class="modal-overlay">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 p-6">
+            <h3 class="text-2xl font-bold text-blue-800 mb-4">Ubah Biaya Trip</h3>
+            <div class="space-y-3 p-4 bg-blue-50 rounded-lg mb-4 border-l-4 border-blue-500">
+                <p class="text-sm text-gray-600">Customer: <span id="modal-customer-name" class="font-semibold"></span></p>
+                <p class="text-sm text-gray-600">Trip: <span id="modal-pickup-loc" class="font-semibold"></span> ke <span id="modal-dropoff-loc" class="font-semibold"></span></p>
+            </div>
+
+            <div class="mt-4 p-4 border border-gray-200 rounded-lg">
+                <h4 class="font-bold text-gray-800 mb-2 flex items-center gap-2"><i class="fas fa-edit text-yellow-500"></i> Nominal Baru</h4>
+                <p class="text-xs text-gray-500 mb-3">Nominal awal: <span id="modal-initial-price" class="font-bold text-blue-600">Rp 15.000</span></p>
+                
+                <div class="relative mb-3">
+                    <span class="absolute left-3 top-3 font-bold text-gray-600">Rp</span>
+                    <input type="number" id="final-price-input" value="15000" class="w-full border-2 border-yellow-400 rounded-lg py-3 pl-12 pr-4 text-xl font-bold focus:border-yellow-600 outline-none transition">
+                </div>
+                <button onclick="updatePrice()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-bold py-2 rounded-lg transition active:scale-95">
+                    Update Harga
+                </button>
+            </div>
+
+            <div class="mt-6 flex justify-between gap-3">
+                <button onclick="cancelTrip()" class="w-full bg-red-100 text-red-600 font-bold py-3 rounded-xl hover:bg-red-200 transition">Batalkan</button>
+                <button onclick="finishTrip()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-700 transition shadow-lg shadow-green-200">Selesai</button>
+            </div>
+            
+        </div>
+    </div>
+
+
+    <script>
+        let currentRole = 'customer'; 
+        let selectedPayment = 'cash'; 
+        let currentTripData = {}; 
+        let customerRating = 0; // State untuk Bintang Customer
+        let driverRating = 0;   // State untuk Bintang Driver
+
+        // Fungsi Navigasi Halaman
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            setTimeout(() => {
+                const target = document.getElementById(viewId);
+                if(target) target.classList.add('active');
+            }, 50);
+            document.querySelector('main').scrollTop = 0;
+            hideModal(); 
+            
+            // RESET HALAMAN CUSTOMER SAAT PINDAH VIEW
+            if(viewId === 'customer') {
+                const searchResults = document.getElementById('searchResultsArea');
+                if(searchResults) searchResults.classList.add('hidden');
+                document.getElementById('pickup_loc').value = "Gedung FIB";
+                document.getElementById('dropoff_loc').value = "Kosan Tusam";
+            }
+        }
+
+        // Memulai Aplikasi
+        function startApp() {
+            switchView('splash');
+            setTimeout(() => {
+                switchView('landing'); 
+            }, 800); 
+            selectRole('customer'); 
+            selectPayment('cash'); 
+        }
+        
+        // Modal Handlers
+        function showModal() {
+            document.getElementById('modal-customer-name').textContent = currentTripData.customerName;
+            document.getElementById('modal-pickup-loc').textContent = currentTripData.pickup;
+            document.getElementById('modal-dropoff-loc').textContent = currentTripData.dropoff;
+            document.getElementById('modal-initial-price').textContent = `Rp ${currentTripData.price ? currentTripData.price.toLocaleString('id-ID') : 15000}`;
+            document.getElementById('final-price-input').value = currentTripData.price || 15000;
+            
+            document.getElementById('order-in-progress-modal').classList.add('show');
+        }
+
+        function hideModal() {
+            document.getElementById('order-in-progress-modal').classList.remove('show');
+        }
+
+        // ==========================================================
+        // FUNGSI CUSTOMER: CARI DRIVER
+        // ==========================================================
+        function findDrivers() {
+            const pickup = document.getElementById('pickup_loc').value;
+            const dropoff = document.getElementById('dropoff_loc').value;
+
+            if (!pickup || !dropoff) {
+                alert('Mohon isi lokasi jemput dan tujuan terlebih dahulu!');
+                return;
+            }
+
+            const btn = document.getElementById('btn-cari-driver');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Mencari...';
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            setTimeout(() => {
+                const resultsArea = document.getElementById('searchResultsArea');
+                resultsArea.classList.remove('hidden');
+                resultsArea.scrollIntoView({ behavior: 'smooth' });
+
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }, 1000); 
+        }
+
+        // FUNGSI DRIVER: TERIMA ORDER
+        function handleAcceptAndChat(customerName, price, pickup, dropoff) {
+            currentTripData = { customerName, price, pickup, dropoff };
+            
+            // REVISI 3: Update kartu pesanan aktif di Driver Home
+            document.getElementById('active-customer-name').innerText = customerName;
+            document.getElementById('driver-active-order').classList.remove('hidden');
+
+            // Set Chat UI
+            document.getElementById('driver-chat-customer-name').textContent = customerName;
+            document.getElementById('driver-chat-pickup').textContent = pickup;
+            document.getElementById('driver-chat-dropoff').textContent = dropoff;
+            document.getElementById('driver-chat-current-price').textContent = `Rp ${price.toLocaleString('id-ID')}`;
+            
+            switchView('driver-chat-view');
+            
+            const incomingCard = document.getElementById('incoming-order-card');
+            if (incomingCard) incomingCard.style.display = 'none';
+
+            alert(`Order diterima! Segera chat Customer ${customerName}. Status berubah menjadi: On-Trip.`);
+        }
+
+        function updatePrice() {
+            const newPrice = document.getElementById('final-price-input').value;
+            if (newPrice && parseInt(newPrice) >= 10000) { 
+                currentTripData.price = parseInt(newPrice);
+                document.getElementById('driver-chat-current-price').textContent = `Rp ${currentTripData.price.toLocaleString('id-ID')}`;
+                hideModal();
+                alert(`Harga berhasil diubah menjadi Rp ${currentTripData.price.toLocaleString('id-ID')}. Customer akan menerima notifikasi.`);
+            } else {
+                alert('Masukkan nominal harga minimal Rp 10.000 yang valid.');
+            }
+        }
+
+        // FUNGSI SELESAI TRIP
+        function finishTrip() {
+            const finalPrice = currentTripData.price || 15000;
+            
+            // REVISI 3: Sembunyikan pesanan aktif
+            document.getElementById('driver-active-order').classList.add('hidden');
+            document.getElementById('customer-active-order').classList.add('hidden');
+
+            alert(`Trip selesai! Memproses pembayaran sebesar Rp ${finalPrice.toLocaleString('id-ID')} dari Customer: ${currentTripData.customerName}.`);
+            hideModal();
+            setRating(0, 'driver'); // Reset bintang driver page
+            switchView('driver-review-page');
+        }
+
+        function submitDriverReview() {
+            alert(`Terima kasih! Review ${driverRating} Bintang telah disimpan.`);
+            switchView('driver');
+            setTimeout(() => {
+                const incomingCard = document.getElementById('incoming-order-card');
+                if (incomingCard) incomingCard.style.display = 'block';
+                alert('Akun Anda sudah siap menerima order baru!');
+            }, 3000);
+        }
+
+        function cancelTrip() {
+            if (confirm(`Apakah Anda yakin ingin membatalkan trip dengan ${currentTripData.customerName}?`)) {
+                // REVISI 3: Sembunyikan pesanan aktif
+                document.getElementById('driver-active-order').classList.add('hidden');
+                document.getElementById('customer-active-order').classList.add('hidden');
+
+                alert(`Trip dibatalkan.`);
+                switchView('driver');
+                const incomingCard = document.getElementById('incoming-order-card');
+                if (incomingCard) incomingCard.style.display = 'block';
+            }
+        }
+
+        // REVISI 1: Fungsi aktif untuk mengirim pesan dengan tombol enter
+        function handleChatKey(event, inputId, containerId) {
+            if (event.key === 'Enter') {
+                sendMessage(inputId, containerId);
+            }
+        }
+
+        function sendMessage(inputId, containerId) {
+            const input = document.getElementById(inputId);
+            const message = input.value.trim();
+            const container = document.getElementById(containerId);
+            
+            if (message) {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'flex justify-end';
+                msgDiv.innerHTML = `
+                    <div class="bg-blue-600 text-white p-3 rounded-xl rounded-tr-none shadow-md max-w-xs">
+                        <p class="text-sm">${message}</p>
+                        <span class="text-xs text-blue-200 block text-right mt-1">Baru saja</span>
+                    </div>
+                `;
+                container.appendChild(msgDiv);
+                container.scrollTop = container.scrollHeight;
+                input.value = '';
+            }
+        }
+
+        // REVISI 1: Fungsi Toggle Status Driver (Aktif/Istirahat)
+        function setDriverStatus(status) {
+            const btnAktif = document.getElementById('btn-aktif');
+            const btnIstirahat = document.getElementById('btn-istirahat');
+            const indicator = document.getElementById('driver-indicator');
+            const statusText = document.getElementById('driver-status-text');
+
+            if (status === 'aktif') {
+                btnAktif.className = "px-6 py-2 bg-green-500 rounded-full text-xs font-bold text-white shadow transition";
+                btnIstirahat.className = "px-6 py-2 text-gray-400 text-xs font-bold hover:text-white transition";
+                indicator.className = "w-3 h-3 bg-green-500 rounded-full animate-pulse";
+                statusText.className = "text-green-400 font-bold text-sm";
+                statusText.innerText = "ONLINE";
+            } else {
+                btnAktif.className = "px-6 py-2 text-gray-400 text-xs font-bold hover:text-white transition";
+                btnIstirahat.className = "px-6 py-2 bg-gray-700 rounded-full text-xs font-bold text-white shadow transition";
+                indicator.className = "w-3 h-3 bg-red-500 rounded-full";
+                statusText.className = "text-red-400 font-bold text-sm";
+                statusText.innerText = "OFFLINE";
+            }
+        }
+
+        // REVISI 1: Fungsi Admin Lihat Dokumen
+        function viewDocument(name) {
+            alert("Membuka Dokumen KTM & SIM C milik " + name + "...\n(Simulasi: Gambar akan muncul di tab baru)");
+        }
+
+        // REVISI 2 (Logic): Fungsi Admin Hapus Baris
+        function removeRow(btn, status) {
+            const row = btn.closest('tr');
+            row.style.opacity = '0'; // Animasi fade out simple
+            setTimeout(() => {
+                row.remove();
+                // Update badge count simulasi
+                const badge = document.getElementById('pending-count');
+                let count = parseInt(badge.innerText);
+                if(count > 0) {
+                    count--;
+                    badge.innerText = count + " Baru";
+                }
+                alert('Driver ' + status + '!');
+            }, 300);
+        }
+        
+        // REVISI 2 (Logic): Fungsi Rating Bintang Interaktif
+        function setRating(val, type) {
+            const containerId = type === 'customer' ? 'customer-stars' : 'driver-stars';
+            const stars = document.getElementById(containerId).children;
+            
+            if(type === 'customer') customerRating = val;
+            else driverRating = val;
+
+            for (let i = 0; i < stars.length; i++) {
+                if (i < val) {
+                    stars[i].classList.remove('text-gray-300');
+                    stars[i].classList.add('text-yellow-400');
+                } else {
+                    stars[i].classList.remove('text-yellow-400');
+                    stars[i].classList.add('text-gray-300');
+                }
+            }
+        }
+        
+        // REVISI 2: Submit Review Customer
+        function submitReviewAndClose() {
+            alert(`Review ${customerRating} Bintang berhasil dikirim! Terima kasih.`);
+            setRating(0, 'customer'); // Reset
+            
+            // REVISI 3: Sembunyikan active order setelah selesai
+            document.getElementById('customer-active-order').classList.add('hidden');
+            
+            switchView('customer');
+        }
+
+        // =========================================================================================
+        // FUNGSI UMUM
+        // =========================================================================================
+
+        function selectRole(role) {
+            currentRole = role;
+            const customerBtn = document.getElementById('role-customer');
+            const driverBtn = document.getElementById('role-driver');
+            const roleText = document.getElementById('selected-role-text');
+            const emailInput = document.getElementById('loginEmail');
+            const passwordInput = document.getElementById('loginPassword');
+
+            document.querySelectorAll('#login-choice .role-selector').forEach(btn => {
+                btn.classList.remove('border-yellow-500', 'text-yellow-500', 'bg-yellow-50', 'border-blue-500', 'text-blue-500', 'bg-blue-50');
+                btn.classList.add('border-gray-200', 'text-gray-500', 'hover:bg-blue-50');
+            });
+            
+            if (role === 'customer') {
+                customerBtn.classList.remove('border-gray-200', 'text-gray-500', 'hover:bg-blue-50');
+                customerBtn.classList.add('border-yellow-500', 'text-yellow-500', 'bg-yellow-50');
+                roleText.textContent = 'Sign In Customer';
+                emailInput.value = 'customer@undip.ac.id';
+                passwordInput.value = '123456';
+            } else if (role === 'driver') {
+                driverBtn.classList.remove('border-gray-200', 'text-gray-500', 'hover:bg-blue-50');
+                driverBtn.classList.add('border-blue-500', 'text-blue-500', 'bg-blue-50');
+                roleText.textContent = 'Sign In Driver';
+                emailInput.value = 'driver@undip.ac.id';
+                passwordInput.value = '654321';
+            }
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            if (currentRole === 'driver' && email.includes('driver')) {
+                switchView('driver');
+            } else if (currentRole === 'customer' && email.includes('customer')) {
+                switchView('customer');
+            } else if (email.includes('admin') && currentRole === 'customer') { 
+                switchView('admin');
+            } else {
+                alert('Sign In Gagal: Email atau peran tidak sesuai dengan simulasi. Coba customer@undip.ac.id, driver@undip.ac.id, atau gunakan tombol Admin Login Cepat.');
+            }
+        }
+        
+        function searchDriver() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const cards = document.getElementsByClassName('driver-card');
+            let hasResult = false;
+
+            for (let i = 0; i < cards.length; i++) {
+                const name = cards[i].getAttribute('data-name');
+                const faculty = cards[i].getAttribute('data-faculty');
+                
+                if (name.includes(filter) || faculty.includes(filter)) {
+                    cards[i].style.display = "flex"; 
+                    hasResult = true;
+                } else {
+                    cards[i].style.display = "none"; 
+                }
+            }
+
+            const noResultMsg = document.getElementById('noDriverFound');
+            if (!hasResult) {
+                noResultMsg.classList.remove('hidden');
+            } else {
+                noResultMsg.classList.add('hidden');
+            }
+        }
+        
+        function simulateOrderCheckout(driverName) {
+            const pickup = document.getElementById('pickup_loc').value;
+            const dropoff = document.getElementById('dropoff_loc').value;
+            if (!pickup || !dropoff) {
+                alert('Mohon isi lokasi jemput dan tujuan terlebih dahulu!');
+                return;
+            }
+            
+            // REVISI 3: Tampilkan kartu pesanan aktif di Customer Home
+            document.getElementById('active-dest-cust').innerText = dropoff;
+            document.getElementById('customer-active-order').classList.remove('hidden');
+
+            document.getElementById('driver-name-chat').textContent = `${driverName} (FSM)`;
+            document.getElementById('driver-avatar-chat').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(driverName.replace(/\s/g, '+'))}&background=1e3a8a&color=fff`;
+            document.getElementById('chat-pickup-loc').textContent = pickup;
+            document.getElementById('chat-dropoff-loc').textContent = dropoff;
+
+            switchView('order-checkout');
+            
+            const chatBox = document.getElementById('chat-box');
+            chatBox.innerHTML = `
+                <div class="flex justify-start">
+                    <div class="bg-white p-3 rounded-xl rounded-tl-none shadow-md max-w-xs">
+                        <p class="text-sm">Siap! Saya sudah di lokasi Anda. Saya segera menuju parkiran motor dekat kantin, Kak.</p>
+                        <span class="text-xs text-gray-400 block text-right mt-1">08:05</span>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <div class="bg-yellow-400 p-3 rounded-xl rounded-tr-none shadow-md max-w-xs">
+                        <p class="text-sm">Oke Kak ${driverName.split(' ')[0]}, saya sudah di sana juga. Hati-hati ya!</p>
+                        <span class="text-xs text-yellow-800 block text-right mt-1">08:06</span>
+                    </div>
+                </div>
+                <div class="text-center py-2">
+                    <span id="chat-status" class="text-xs text-blue-600 bg-blue-100 px-3 py-1 rounded-full font-medium">Order Dikonfirmasi, Driver sedang OTW ke lokasi jemput Anda.</span>
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // REVISI 3: Hanya Cash Saja
+        function selectPayment(method) {
+            selectedPayment = 'cash'; // Force Cash
+            const btns = document.querySelectorAll('.payment-btn');
+            const payButton = document.getElementById('pay-button');
+
+            btns.forEach(btn => {
+                btn.classList.remove('border-yellow-500', 'bg-yellow-50', 'text-blue-900', 'font-bold');
+                btn.classList.add('border-gray-200', 'bg-white', 'text-gray-800', 'font-semibold');
+                const iconCheck = btn.querySelector('.fa-check-circle');
+                if(iconCheck) iconCheck.remove();
+            });
+
+            const selectedBtn = Array.from(btns).find(btn => btn.outerHTML.includes('cash'));
+            if (selectedBtn) {
+                selectedBtn.classList.remove('border-gray-200', 'bg-white', 'text-gray-800', 'font-semibold');
+                selectedBtn.classList.add('border-yellow-500', 'bg-yellow-50', 'text-blue-900', 'font-bold');
+                if(!selectedBtn.querySelector('.fa-check-circle')) {
+                    selectedBtn.innerHTML += '<i class="fas fa-check-circle text-yellow-600"></i>';
+                }
+            }
+
+            payButton.textContent = 'BAYAR SEKARANG';
+        }
+
+        function handlePayment() {
+            alert(`Simulasi Pembayaran TUNAI sebesar Rp 15.000 Berhasil diproses!`);
+            switchView('review-page');
+        }
+        
+    </script>
+</body>
+</html>
